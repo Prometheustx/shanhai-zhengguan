@@ -17,7 +17,7 @@
   }
   const surface=sheet('gorge-land',1,1);
   const terrain=sheet('gorge-scenery',3);
-  const combat=sheet('gorge-enemies',5);
+  const combat=sheet('gorge-enemies',5), siege=sheet('siege-beasts',2);
   const weapons=sheet('gorge-weapons',3);
   const guardians=sheet('refined-guardians',4);
   const castPoses=sheet('refined-guardians-cast',4);
@@ -29,7 +29,7 @@
   const revisedGuardianIds=['jingwei','kuafu'];
   const weaponIds=Object.keys(Rules.towers), relicIds=Object.keys(Rules.relics);
   const padDepth=[...slots].sort((a,b)=>a.y-b.y);
-  const enemyArt={ghost:[0,42],spirit:[1,46],demon:[2,51],lord:[3,56],taotie:[4,78]};
+  const enemyArt={ghost:[0,42],spirit:[1,46],demon:[2,51],lord:[3,56],taotie:[4,78],qiongqi:[0,82],taowu:[2,84]};
   const loaded=({image})=>image.complete && image.naturalWidth>0;
 
   function sprite(c,atlas,i,x,y,size,flip=false) {
@@ -243,7 +243,19 @@
       ring(c,x,y,r+9+pulse,ink,5);
       ring(c,x,y,r+9+pulse,'#ffb363',2.5);
     }
-    if(loaded(combat)) {
+    const special=e.type==='taowu'||e.type==='qiongqi';
+    if(e.charge||e.armored||e.dash){
+      const tone=e.armored?'#91efff':'#ffc476';
+      if(e.armored)ellipse(c,x,y-22,39,37,'#73cff343');
+      if(e.charge||e.dash){
+        for(let n=1;n<=5;n++){
+          const dot=Engine.at(e.branch,e.gate,Math.max(0,e.distance+n*(e.charge?16:-8)));
+          ellipse(c,dot.x,dot.y,4,2,tone);
+        }
+      }
+      ring(c,x,y-22,36+Math.sin(time*9)*2,tone,2);
+    }
+    if(loaded(special?siege:combat)) {
       const ahead=Engine.at(e.branch,e.gate,e.distance+8);
       const behind=Engine.at(e.branch,e.gate,e.distance-8);
       const stopped=e.stunUntil>time || e.devourAt>time;
@@ -255,7 +267,8 @@
       c.save();
       c.translate(x+(quiet?0:-dir*hit*2.9),y+4-lift-(ghost?4:0));
       if(!quiet) {c.rotate(dir*((injury===2 ? .064 : 0)-hit*.095));c.scale(1+hit*.035,1-hit*.057);}
-      sprite(c,wear[injury-1]||combat,i+(alt?5:0),0,0,size,flip);
+      if(special)sprite(c,siege,i+(alt||e.dash?1:0),0,0,size,flip);
+      else sprite(c,wear[injury-1]||combat,i+(alt?5:0),0,0,size,flip);
       drawWear(c,size,dir,injury,ghost);
       c.restore();
     } else {
@@ -298,6 +311,14 @@
           c.rotate(dir*(recoil*.13+(progress<.13?-.10:.045)*impulse));
           c.scale(1+impulse*.027,1+breath*.022-impulse*(actionFrame ? .015 : .036)-recoil*.055);
         }
+        if(player.skin){
+          const shade=player.skin===1?'#64fdda':'#ffae5c';
+          for(let n=0;n<6;n++){
+            const a=n*Math.PI/3+(quiet?0:time);
+            ellipse(c,28*Math.sin(a),6*Math.cos(a)-6,2,2,shade);
+          }
+          c.filter=player.skin===1?'hue-rotate(72deg) saturate(120%)':'hue-rotate(-38deg) saturate(140%)';
+        }
         sprite(c,atlas,index,0,0,92,side===1);
         c.restore();
       } else {
@@ -313,6 +334,18 @@
       if(!t) continue;
       const action=actions[id]?.side===t.owner && actions[id]?.type===t.type ? actions[id] : null;
       const tint=colors[t.owner], move=BattleFX.weaponPose(t,action,time,id,reducedMotion.matches);
+      if(state.players[t.owner].ward?.slot===id){
+        ellipse(c,x,y-22,30,30,'#b9fff64d');ring(c,x,y-22,29,'#fff9c6',2);
+        ring(c,x,y-22,31,'#179c92',1);
+      }
+      if(t.level===3){
+        const hue=Rules.towers[t.type].color;
+        ellipse(c,x,y,24,7,hue+'ac');
+        for(let n=0;n<5;n++){
+          const a=n*1.2566+(reducedMotion.matches?0:time*1.6);
+          ellipse(c,x+24*Math.sin(a),y-4+7*Math.cos(a),2,2,'#fff6d3');
+        }
+      }
       ellipse(c,x,y+1,15,5.1,ink);
       ellipse(c,x,y,13.8,3.9,tint);
       if(loaded(weapons)) {
@@ -360,8 +393,46 @@
     }
   }
 
+  function drawSky(c,s,time){
+    c.save();
+    const intensity=Math.min(1,s.wave/12);
+    const shade=c.createLinearGradient(0,0,0,160+240*intensity);
+    shade.addColorStop(0,'rgba(78,8,60,'+(.12+intensity*.36)+')');
+    shade.addColorStop(1,'rgba(95,38,96,0)');
+    c.fillStyle=shade;c.fillRect(0,0,W,H);
+    for(let i=0;i<16+intensity*40;i++){
+      const phase=(i*.157+time*.18)%1;
+      c.globalAlpha=.84*Math.sin(phase*Math.PI);
+      ellipse(c,i*137%W+11*Math.sin(i+time),123-118*phase,1.25,2.2,i%2?'#ffbd63':'#ffe39c');
+    }
+    for(let i=0;i<10;i++){
+      const phase=(time*.34+i*.39)%1;
+      c.globalAlpha=.88*Math.sin(phase*Math.PI);
+      ellipse(c,520+(i%3-1)*(11+phase*11),431+phase*115,4+phase*5,.9,'#d7fff3');
+    }
+    c.globalAlpha=.82;
+    for(let i=0;i<3;i++){
+      const a=time*(1.45+intensity)+i*2.094;
+      c.beginPath();c.ellipse(520,29,26+intensity*3,20,0,a,a+1.48);
+      c.strokeStyle=i===1?'#ffefab':'#e6acff';c.lineWidth=1.65;c.stroke();
+    }
+    for(const a of s.areas){
+      const color=Rules.towers[a.type].color;
+      ellipse(c,a.x,a.y,a.radius,a.radius,color+'48');
+      ring(c,a.x,a.y,a.radius,color,1.5);
+      for(let i=0;i<9;i++){
+        const rad=i*2.4+time, r=a.radius*(i+1)/10;
+        const x=a.x+Math.cos(rad)*r,y=a.y+Math.sin(rad)*r;
+        if(a.type==='spear')poly(c,[[x-4,y],[x+3,y],[x+4,y-11+3*Math.sin(time*12+i)]],'#ffb336','#e34b27');
+        else if(a.type==='seal'){path(c,[[x-6,y+3],[x,y],[x-3,y-3],[x+5,y-7]]);c.strokeStyle='#e7fcff';c.lineWidth=2;c.stroke();}
+        else ellipse(c,x,y,3,1.5,'#ffd787');
+      }
+    }
+    c.restore();
+  }
   function draw(c,s,aim,time=s.time) {
     c.drawImage(land,0,0);
+    drawSky(c,s,reducedMotion.matches?0:time);
     drawPlatformEnergy(c,s,time);
     drawSpirits(c,s);
     if(aim?.slot!=null) {
@@ -397,6 +468,17 @@
       c.save();c.globalAlpha=1-p;
       if(!animated && f.kind!=='bounty') {
         ring(c,f.x,f.y,(f.radius||29)*(.4+.65*p),f.type==='phoenix'?'#ffd084':color,2);
+      }
+      if(f.kind==='bounty' && !reducedMotion.matches){
+        const tx=f.side?W*.92:W*.25;
+        const x=f.x+(tx-f.x)*p*p,y=f.y*(1-p*p)-45*Math.sin(p*Math.PI);
+        ellipse(c,x,y,5,5,'#36eeeb');ellipse(c,x,y,2.8,2.8,'#fffce3');
+      }
+      if(f.kind==='awaken'){
+        for(let j=0;j<12;j++){
+          const a=j*.524+p*.35,x=f.x+Math.cos(a)*p*68,y=f.y-27+Math.sin(a)*p*68;
+          poly(c,[[x-2,y],[x,y-7],[x+2,y],[x,y+7]],'#fff0a2','#c98724');
+        }
       }
       if(f.text) {
         const rise=f.kind==='harvest'?49+p*38:14+p*17;

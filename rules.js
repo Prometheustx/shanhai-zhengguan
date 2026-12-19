@@ -21,6 +21,39 @@
     firstPreparation:20, waveBreak:8, npcInterval:1.1,
     shop:{size:4,refreshBase:8,refreshStep:4},
     levels:[null,{damage:1,range:0,qi:2},{damage:1.72,range:10,qi:3},{damage:2.9,range:22,qi:5}],
+    guardCost:6, guardDuration:10, counterWindow:8,
+    blessings:{
+      craft:{name:'天工造物',glyph:'造',desc:'每次刷新，多得一张免费灵器，存入行囊。'},
+      fortune:{name:'财源广进',glyph:'鼎',desc:'神农鼎产气提高 50%，零头累计。'},
+      thunder:{name:'雷神降世',glyph:'雷',desc:'五雷令与雷锤每第三击追加一次半伤雷震。'},
+      volley:{name:'万箭归宗',glyph:'弓',desc:'逐日弓分出一支箭，对附近另一只妖物造成 45% 伤害。'},
+      valor:{name:'背水一战',glyph:'勇',desc:'守护值降至 4 或以下时，伤害提高 35%。'},
+      theft:{name:'偷天换日',glyph:'夺',desc:'每波首次夺阵时，行囊获得一张同类灵器。'},
+      phoenix:{name:'浴火重生',glyph:'生',desc:'本局首次受到致命伤害时保留 1 点守护值。'},
+      streak:{name:'以战养战',glyph:'战',desc:'每波每击杀 4 只妖物，额外获得 3 灵气。'},
+      flame:{name:'燎原之火',glyph:'炎',desc:'灼烧提高 40%，火尖枪每次命中都有机会蔓延至附近目标。'}
+    },
+    talents:{
+      jingwei:'衔石阵中和受减速的妖物额外承伤 18%',
+      houyi:'对首领和精英伤害提高 15%',
+      nuwa:'每守过两波修复 1 点守护值',
+      kuafu:'击杀后全阵攻速提高 15%，持续 3 秒',
+      shennong:'每次神农鼎炼化多得 1 灵气',
+      dayu:'两处汇流点周围 125 范围内的塔增伤 13%',
+      lei:'五雷令和雷锤每第四击向附近传导雷电',
+      changxi:'每第三次刷新少花 6 灵气'
+    },
+    awaken:{
+      bell:['天地肃静','命中后斩杀低于 18% 生命的普通妖物。'],
+      cauldron:['万物化生','每三次炼化，行囊额外获得一张灵器。'],
+      bow:['九日连珠','每第三击连射九箭，依次追击射程内的妖物。'],
+      seal:['天雷正法','命中后留下雷域，间歇电击并定身。'],
+      spear:['焚天煮海','每三次刺击在路面留下持续灼烧的火海。'],
+      hammer:['山崩地裂','震退普通妖物，震中再爆发两次余震。']
+    },
+    difficulties:{easy:'入门',normal:'标准',hard:'斗法'},
+    modes:{story:'回龙谷',daily:'每日秘境',endless:'无尽',ranked:'排位',friend:'好友约战'},
+    dailyRules:['风行 · 妖物移速提高 12%','丰年 · 每波多得 5 灵气','灵涌 · 开局持有雷神降世'],
     towers:{
       bell:{name:'东皇钟',glyph:'钟',color:'#93ebbc',damage:82,range:112,interval:2.7,fxTime:.76,
         role:'单体重击',desc:'缓慢敲响古钟，以音震重创单只妖物。'},
@@ -71,22 +104,31 @@
       demon:{name:'甲妖', glyph:'妖', hp:153, speed:49, leak:2, reward:3, color:'#ed9b74', radius:13, armor:.23, desc:'大妖 · 减免 23% 伤害'},
       lord:{name:'蚀月妖将', glyph:'将', hp:450, speed:48, leak:3, reward:6, color:'#e889aa', radius:15, minSlow:.74, elite:true, desc:'精英 · 抗减速'},
       taotie:{name:'饕餮',glyph:'餮',hp:980,speed:44,leak:5,reward:10,color:'#ffad73',radius:21,minSlow:.8,armor:.18,elite:true,
-        devour:{threshold:.45,charge:1.65,radius:110,max:2,heal:.14},desc:'凶兽 · 低血蓄力吞食同路小妖回血'}
+        devour:{threshold:.45,charge:1.65,radius:110,max:2,heal:.14},desc:'凶兽 · 低血蓄力吞食同路小妖回血',boss:true},
+      qiongqi:{name:'穷奇',glyph:'奇',hp:492,speed:55,leak:3,reward:7,color:'#e47b46',radius:18,elite:true,boss:true,minSlow:.68,desc:'凶兽 · 蓄势后两次疾扑，麻痹可阻拦'},
+      taowu:{name:'梼杌',glyph:'梼',hp:655,speed:43,leak:4,reward:9,color:'#5789b7',radius:20,elite:true,boss:true,armor:.15,minSlow:.73,desc:'凶兽 · 每隔 6 秒架盾 2 秒，额外减伤 35%'}
     },
     waves:[
       {name:'鬼灯离谷',groups:[['ghost',8]], hp:1, healthScale:2, gap:.86},
       {name:'山魈踏雾',groups:[['spirit',8],['ghost',4]], hp:1.12, healthScale:2.12, gap:.77},
       {name:'铁甲出山',groups:[['demon',8],['spirit',8]], hp:1.14, healthScale:2.24, gap:.68},
       {name:'百妖夜渡',groups:[['spirit',8],['demon',8],['ghost',4]], hp:1.38, healthScale:2.36, gap:.60},
-      {name:'妖将叩关',groups:[['spirit',4],['demon',4],['lord',4],['demon',4],['spirit',4]], hp:1.48, healthScale:2.48, gap:.57},
-      {name:'群魈翻岭',groups:[['ghost',8],['spirit',12],['demon',8]], hp:1.48, healthScale:2.50, gap:.55},
-      {name:'铁阵压谷',groups:[['demon',12],['lord',4],['spirit',8]], hp:1.49, healthScale:2.52, gap:.60},
-      {name:'双涧伏妖',groups:[['spirit',8],['demon',16],['spirit',8]], hp:1.5, healthScale:2.54, gap:.48},
-      {name:'蚀月再临',groups:[['demon',8],['lord',4],['spirit',12],['demon',4]], hp:1.51, healthScale:2.56, gap:.55},
-      {name:'万妖穿峡',groups:[['spirit',12],['demon',12],['lord',4],['spirit',8]], hp:1.52, healthScale:2.58, gap:.50},
-      {name:'妖将列阵',groups:[['demon',12],['lord',4],['spirit',8],['lord',4]], hp:1.56, healthScale:2.60, gap:.57},
-      {name:'饕餮破封',groups:[['demon',8],['spirit',8],['lord',4],['taotie',2],['demon',12]], hp:1.62, healthScale:2.62, gap:.55}
+      {name:'妖将叩关',groups:[['spirit',4],['demon',4],['lord',8],['demon',8],['spirit',4]], hp:1.48, healthScale:2.48, gap:.57},
+      {name:'穷奇临风',groups:[['ghost',4],['qiongqi',2],['spirit',8],['demon',8]], hp:1.58, healthScale:2.50, gap:.55},
+      {name:'铁阵压谷',groups:[['demon',12],['lord',4],['spirit',8]], hp:1.70, healthScale:2.52, gap:.60},
+      {name:'双涧伏妖',groups:[['spirit',8],['demon',16],['spirit',8]], hp:1.82, healthScale:2.54, gap:.48},
+      {name:'梼杌破阵',groups:[['demon',8],['taowu',2],['spirit',12],['demon',8]], hp:1.94, healthScale:2.56, gap:.55},
+      {name:'万妖穿峡',groups:[['spirit',12],['demon',12],['lord',4],['spirit',8]], hp:2.06, healthScale:2.58, gap:.50},
+      {name:'妖将列阵',groups:[['demon',12],['lord',4],['spirit',8],['lord',4]], hp:2.23, healthScale:2.60, gap:.57},
+      {name:'饕餮破封',groups:[['demon',8],['spirit',8],['lord',4],['taotie',2],['demon',12]], hp:2.43, healthScale:2.62, gap:.55}
     ]
+  };
+  config.refreshPrice=p=>config.shop.refreshBase+p.refreshCount*config.shop.refreshStep-
+    (p.hero==='changxi' && (p.refreshCount+1)%3===0?6:0);
+  config.waveAt=index=>{
+    if(index<config.waves.length) return config.waves[index];
+    const wave=config.waves[6+(index-12)%6];
+    return {...wave,name:'无尽 · '+wave.name,hp:Math.max(wave.hp,2.43)*1.09**(index-11),gap:Math.max(.3,wave.gap-.006*(index-11))};
   };
   if (typeof module === 'object') module.exports = config;
   else root.Rules = config;

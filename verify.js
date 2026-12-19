@@ -27,7 +27,7 @@ for (const p of slots) {
   assert.ok(p.y-22>R.board.demonBoundary,`${p.label}压到魔界边界`);
 }
 assert.equal(R.waves.length,12);
-assert.deepEqual(Object.values(R.enemies).map(enemy=>enemy.reward),[1,2,3,6,10]);
+assert.deepEqual(Object.values(R.enemies).map(enemy=>enemy.reward),[1,2,3,6,10,7,9]);
 assert.equal(R.waveGold,9);
 let previousHealthScale=0;
 for(let i=0;i<R.waves.length;i++){
@@ -44,7 +44,7 @@ for(let i=0;i<R.waves.length;i++){
   for(const type of Object.keys(R.enemies)){
     const tally=[0,0,0,0];
     for(const k of g.queue) if(k.type===type) tally[k.branch*2+k.gate]++;
-    if(type==='taotie' && tally.some(Boolean)) {
+    if(R.enemies[type].boss && tally.some(Boolean)) {
       assert.deepEqual(tally,[1,0,0,1]);
     } else assert.ok(tally.every(n=>n===tally[0]));
   }
@@ -343,3 +343,105 @@ assert.equal(urn.state.players[0].bounty,0);
 assert.ok(urn.state.effects.some(f=>f.kind==='harvest' && f.side===0));
 assert.ok(urn.state.enemies.every(e=>e.hp===e.maxHp));
 console.log('通过：十二波与灵气、NPC 单独守关上限、四路对称、灵器机制、合成、胜负及联机控制');
+
+// 七阶段回归。把玩家操作通过正式命令入口送入同一套 60 Hz 战斗。
+{
+  const g=new Game(1,{seed:45}),s=g.state,[p,q]=s.players;enter(g);
+  const card=p.shop[0];
+  assert.ok(g.command(0,{kind:'lock',revision:0,card:0}).ok);
+  assert.ok(g.command(0,{kind:'refreshShop'}).ok);
+  assert.equal(p.shop[0],card);
+  assert.ok(!g.command(0,{kind:'place',to:0,card:0,revision:0}).ok);
+  assert.ok(place(g,0,0).ok);
+  assert.equal(p.locked,null);
+  assert.ok(g.command(0,{kind:'ward',to:0}).ok);
+  assert.equal(p.gold,R.gold-8-R.guardCost);
+  assert.ok(!place(g,1,0).ok);
+  tick(g,601);
+  assert.ok(g.command(0,{kind:'lure',to:0}).ok);
+  assert.ok(!g.command(0,{kind:'lure',to:0}).ok);
+  assert.ok(place(g,1,0).stolen);
+  assert.equal(q.steals,1);assert.ok(s.towers[0].cd>=4);
+  assert.equal(p.gold,12);
+  assert.ok(g.command(0,{kind:'counter'}).ok);
+  assert.ok(!g.command(0,{kind:'counter'}).ok);
+  assert.ok(g.command(0,{kind:'place',to:4,card:4,revision:p.shopRevision}).ok);
+  assert.equal(s.towers[4].type,'bow');assert.equal(p.bag.length,0);
+  assert.ok(place(g,0,4).merged);
+  assert.ok(merge(g,0,4,0).stolen);
+  assert.equal(s.towers[0].level,3);assert.equal(s.towers[0].owner,0);
+  assert.ok(s.effects.some(f=>f.kind==='awaken'));
+  tick(g,481);
+  assert.ok(!g.command(1,{kind:'counter'}).ok);
+}
+{
+  const g=new Game(0,{seed:7,mode:'daily',day:2}),s=g.state;
+  enter(g);
+  for(const i of [3,6,9]){
+    s.phase='battle';s.wave=i;g.queue=[];s.enemies=[];
+    tick(g,1);
+    const [a,b]=s.players, list=a.offers.slice(), first=b.offers[0];
+    assert.equal(list.length,3);assert.equal(new Set(list).size,3);
+    assert.ok(list.every(k=>!a.blessings.includes(k)));
+    assert.ok(!g.command(0,{kind:'bless',blessing:'invalid'}).ok);
+    assert.ok(g.command(0,{kind:'bless',blessing:list[1]}).ok);
+    assert.ok(!g.command(0,{kind:'bless',blessing:list[0]}).ok);
+    g.start();assert.ok(b.blessings.includes(first));
+  }
+  assert.equal(s.players[0].blessings.length,4);
+  const endless=new Game(0,{mode:'endless'});enter(endless);
+  endless.state.wave=12;endless.state.phase='battle';tick(endless,1);endless.start();
+  assert.equal(endless.state.wave,13);assert.ok(endless.queue.length>0);
+  assert.ok(R.waveAt(12).hp>R.waveAt(11).hp);
+  const rank=new Game(0,{mode:'ranked'});enter(rank);
+  assert.ok(!rank.command(0,{kind:'speed',value:2}).ok);
+  assert.ok(!rank.command(1,{kind:'pause'}).ok);
+}
+{
+  const g=fight('bell'), e=addEnemy(g,80);e.maxHp=1000;e.hp=350;
+  g.state.towers[0].level=3;tick(g,1);assert.ok(e.hp<=0);
+  const farm=fight('cauldron'),p=farm.state.players[0];
+  farm.state.towers[0].level=3;p.hero='shennong';p.blessings=['fortune'];
+  farm.queue=[{type:'ghost',branch:0,gate:0}];farm.spawnIn=40;
+  tick(farm,1260);assert.equal(p.gold,R.gold+25);assert.equal(p.bag.length,1);
+  for(const type of ['seal','hammer','spear','bow']){
+    const g=fight(type),t=g.state.towers[0],e=addEnemy(g,86);
+    e.maxHp=e.hp=3000;t.level=3;t.num=2;tick(g,14);
+    if(type==='bow'){
+      assert.ok(g.inFlight.length>0);tick(g,53);
+      assert.equal(g.inFlight.length,0);
+      assert.ok(g.state.players[0].damage.bow>R.towers.bow.damage*R.levels[3].damage*2);
+    }else assert.equal(g.state.areas[0]?.type,type);
+  }
+  const q=fight('bell'),beast=addEnemy(q,20,'qiongqi');
+  q.state.time=3.5;q.updateBosses();assert.ok(beast.charge);
+  q.state.time=4.1;q.updateBosses();assert.ok(beast.dash);
+  const boar=addEnemy(q,40,'taowu'),before=boar.hp;
+  q.hit(boar,100,0,null,null,[]);assert.equal(before-boar.hp,50);
+  q.state.time+=3;q.hit(boar,100,0,null,null,[]);assert.equal(before-boar.hp,135);
+  const phoenix=fight('bow'),revive=phoenix.state.players[0];
+  revive.hp=1;revive.blessings=['phoenix'];
+  phoenix.leak({gate:0},3);assert.equal(revive.hp,1);
+  phoenix.leak({gate:0},3);assert.equal(revive.hp,0);
+}
+{
+  const game=new Game(0,{npc:true,seed:7281,mode:'daily',day:4});
+  game.command(0,{kind:'hero',hero:'nuwa',skin:1});game.command(0,{kind:'confirmHero'});
+  game.command(0,{kind:'place',to:2,card:0,revision:0});game.command(0,{kind:'ready'});
+  tick(game,29);game.command(0,{kind:'speed',value:2});tick(game,42);
+  game.command(0,{kind:'refreshShop'});tick(game,15000);
+  const replay=JSON.parse(JSON.stringify(game.replay()));
+  const copy=new Game(replay.opening,replay.options);
+  let i=0;
+  for(let n=0;n<replay.frames;n++){
+    while(replay.actions[i]?.[0]===n){
+      const [,side,action]=replay.actions[i++];assert.ok(copy.command(side,action).ok);
+    }
+    copy.stepTime(1/60);
+  }
+  assert.equal(game.state.phase,'over');
+  assert.deepEqual(copy.state.players,game.state.players);
+  assert.deepEqual(copy.state.result,game.state.result);
+  assert.deepEqual(copy.state.towers,game.state.towers);
+}
+console.log('通过：护阵、诱阵、反制、锁牌、觉醒、赐福、首领、无尽、排位限制与逐帧回放');

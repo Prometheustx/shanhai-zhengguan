@@ -651,6 +651,67 @@
         "native_scale_reviewed": true,
         "in_engine_reviewed": true
       }
+    },
+    {
+      "id": "siege-beasts",
+      "role": "穷奇与梼杌双姿态",
+      "path": "assets/siege-beasts.webp",
+      "status": "integrated",
+      "tiles": [
+        "穷奇·展翼",
+        "穷奇·疾扑",
+        "梼杌·行进",
+        "梼杌·架盾"
+      ],
+      "technical": {
+        "dimensions": "448x448",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 2,
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "OpenAI ImageGen (built-in)",
+        "license": "随项目发布。当前仓库未为这些美术素材单列许可。",
+        "prompt_or_source_record": [
+          "Create an original Chinese mythology mobile tower-defense production sprite atlas, fully transparent RGBA canvas, square 2 by 2 grid with absolutely no lines, no letters, four isolated full creatures with clear wide spacing and all four creatures facing right in side three quarter elevated view. Each creature stays within its own quadrant with at least 9% empty margin. Thin expressive ink contours, delicately painted cel shaded manhua style, brightly saturated clear highlights and clean readable silhouettes for small battle sprites. TOP LEFT Qiongqi, an extremely fierce ivory and cinnabar tiger with black stripes, two great vivid scarlet feathered eagle wings and gold ornaments preparing to pounce on four legs. TOP RIGHT the exact same winged tiger mid bound with front legs stretched out, wings lowered. BOTTOM LEFT Taowu, a bulky dark navy armored ancient Chinese boar beast walking with long curved gold ivory tusks, gold carved archaic mask, massive lapis segmented scale armor, turquoise mane. BOTTOM RIGHT the exact same blue tusked armored boar charging forward head down in a second animation pose. NO background, no scenes, no human, no captions, no overlapping, clear alignment. Shadows contained on bodies."
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "summit",
+      "role": "回龙谷 · 选人云海",
+      "path": "assets/summit.webp",
+      "status": "integrated",
+      "tiles": [
+        "云海"
+      ],
+      "technical": {
+        "dimensions": "1600x900",
+        "alpha": false,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "OpenAI ImageGen (built-in)",
+        "license": "随项目发布。当前仓库未为这些美术素材单列许可。",
+        "prompt_or_source_record": [
+          "Paint an original premium hand illustrated WIDE landscape 16:9 game lobby background for a youthful Chinese mythology competitive mobile game. Atmospheric layered Chinese blue-green mountain painting using very fine dark ink brush edges and gouache, elegant stylized windblown gilded ribbons of cloud, pale glowing golden afternoon sky, monumental emerald karst cliffs with golden outlines, tightly detailed twisted pine in upper left and foreground bottom right corners, small bright vermilion maple leaves swirling, roaring jade waterfalls and distant mystical red roofed watchtower on a needle peak far to the right, tiny ivory birds. Warm ivory mist and luminous peach amber sun behind mountains at top center, misty negative space at center. Keep mountain details stacked out to the sides like a natural frame, bottom foreground blue dark jade mountains and turquoise ravine water, elegant expressive painted shapes in the style of extraordinary premium contemporary Chinese fantasy animation background art, high contrast, no neon. Absolutely no text, UI, characters, panels or logo. Full bleed painting."
+        ]
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
     }
   ]
 }
